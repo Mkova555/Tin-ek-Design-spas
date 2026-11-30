@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tinčekov-PDF — Osobni PDF preglednik i kreator</title>
+    <meta
+      name="description"
+      content="Tinčekov-PDF: osobni, privatni PDF preglednik, kreator i pretvarač datoteka u PDF koji radi potpuno lokalno u vašem pregledniku."
+    />
+    <meta property="og:title" content="Tinčekov-PDF — Osobni PDF preglednik i kreator" />
+    <meta
+      property="og:description"
+      content="Osobni, privatni PDF preglednik, kreator i pretvarač datoteka u PDF koji radi potpuno lokalno u vašem pregledniku."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Tinčekov-PDF" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./bundle.js"></script>
+    <link rel="stylesheet" crossorigin href="./bundle.css">
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-red-100 selection:text-red-900 dark:selection:bg-red-950 dark:selection:text-red-100">
+    <div id="root"></div>
+    <script>
+      window.__tincekovDeferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__tincekovDeferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('tincekov-pwa-prompt-ready'));
+      });
+    </script>
+  </body>
+</html>

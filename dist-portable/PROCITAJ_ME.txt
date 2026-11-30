@@ -1,0 +1,8 @@
+Tinčekov-PDF — Samostalna offline aplikacija
+==========================================
+
+Kako pokrenuti:
+1. Raspakirajte ovu ZIP arhivu ili dvokliknite datoteku Tincekov-PDF.html.
+2. Otvorit će se izravno u vašem pregledniku (Chrome, Edge, Firefox ili Safari) bez potrebe za internetom ili serverom.
+3. Sve funkcije (čitanje PDF-a, pretvaranje datoteka u PDF, kreiranje, spajanje, rotacija, pretraga, vodeni žig, potpis i ispis) rade potpuno lokalno na vašem računalu ili mobitelu.
+4. Napomena za OCR: prepoznavanje teksta (Tesseract.js) pri prvom pokretanju preuzima jezični model s interneta, a sve ostalo radi potpuno offline.

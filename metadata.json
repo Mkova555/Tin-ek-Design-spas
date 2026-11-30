@@ -1,0 +1,6 @@
+{
+  "name": "MojPDF Studio",
+  "description": "Osobni, privatni PDF preglednik, kreator i pretvarač datoteka u PDF koji radi potpuno lokalno u vašem pregledniku.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
