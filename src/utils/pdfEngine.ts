@@ -39,7 +39,13 @@ async function loadFontFile(fileName: string): Promise<Uint8Array> {
   if (cached) return cached;
 
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
-    const res = await fetch(`/fonts/${fileName}`);
+    const baseUrl =
+      typeof import.meta !== 'undefined' &&
+      (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL
+        ? (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL
+        : '/';
+    const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+    const res = await fetch(`${normalizedBase}fonts/${fileName}`);
     if (!res.ok) {
       throw new Error(`Nije moguće učitati font ${fileName} (${res.status}).`);
     }

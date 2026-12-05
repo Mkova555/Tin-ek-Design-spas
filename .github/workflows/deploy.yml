@@ -20,6 +20,8 @@ jobs:
           node-version: 20
       - run: npm install --legacy-peer-deps
       - run: npm run build
+        env:
+          VITE_BASE_PATH: /Tin-ek-Design-spas/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
