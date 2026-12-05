@@ -3,7 +3,7 @@ import type { LibraryDocument, OpenHistoryEntry } from '../types/pdf';
 const DB_NAME = 'mojpdf_personal_db';
 const DB_VERSION = 1;
 const STORE_NAME = 'documents';
-const SEED_FLAG = 'mojpdf_starter_seeded_v1';
+const SEED_FLAG = 'tincekov_starter_seeded_v2';
 const HISTORY_STORAGE_KEY = 'tincekov_pdf_open_history_v1';
 const MAX_HISTORY_ITEMS = 40;
 
@@ -59,7 +59,7 @@ export async function getAllLibraryDocuments(): Promise<LibraryDocument[]> {
   }
 }
 
-export async function saveLibraryDocument(doc: LibraryDocument): Promise<void> {
+export async function saveLibraryDocument(doc: LibraryDocument): Promise<boolean> {
   const normalized: LibraryDocument = {
     ...doc,
     bytes: doc.bytes instanceof Uint8Array ? doc.bytes : new Uint8Array(doc.bytes),
@@ -75,8 +75,10 @@ export async function saveLibraryDocument(doc: LibraryDocument): Promise<void> {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('Greška pri spremanju dokumenta.'));
     });
+    return true;
   } catch {
     // Keep document in memoryDocs fallback when IndexedDB is restricted
+    return false;
   } finally {
     db?.close();
   }
@@ -164,13 +166,15 @@ export async function loadOrSeedLibrary(
     sourceType: 'created',
   };
 
-  await saveLibraryDocument(starterDoc);
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(SEED_FLAG, '1');
+  const persisted = await saveLibraryDocument(starterDoc);
+  if (persisted) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(SEED_FLAG, '1');
+      }
+    } catch {
+      // Ignore restricted storage errors
     }
-  } catch {
-    // Ignore restricted storage errors
   }
   return [starterDoc];
 }

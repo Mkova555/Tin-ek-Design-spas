@@ -3,23 +3,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { SearchMatch } from '../types/pdf';
 import { buildSearchMatchForPage } from './pdfTextLayout';
 
-function resolveWorkerSrc(): string {
-  if (typeof window !== 'undefined') {
-    const b64 = (window as unknown as { __TINCEKOV_PDF_WORKER_B64__?: string })
-      .__TINCEKOV_PDF_WORKER_B64__;
-    if (b64) {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) {
-        bytes[i] = bin.charCodeAt(i);
-      }
-      return URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
-    }
-  }
-  return pdfWorkerUrl;
-}
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = resolveWorkerSrc();
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 export type PdfDocumentProxy = pdfjsLib.PDFDocumentProxy;
 

@@ -38,30 +38,14 @@ async function loadFontFile(fileName: string): Promise<Uint8Array> {
   const cached = fontCache.get(fileName);
   if (cached) return cached;
 
-  if (typeof window !== 'undefined') {
-    const embeddedMap = (
-      window as unknown as { __TINCEKOV_EMBEDDED_FONTS__?: Record<string, string> }
-    ).__TINCEKOV_EMBEDDED_FONTS__;
-    const b64 = embeddedMap?.[fileName];
-    if (b64) {
-      const bin = atob(b64);
-      const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) {
-        buf[i] = bin.charCodeAt(i);
-      }
-      fontCache.set(fileName, buf);
-      return buf;
+  if (typeof window !== 'undefined' && typeof fetch === 'function') {
+    const res = await fetch(`/fonts/${fileName}`);
+    if (!res.ok) {
+      throw new Error(`Nije moguće učitati font ${fileName} (${res.status}).`);
     }
-
-    if (typeof fetch === 'function' && window.location.protocol !== 'file:') {
-      const res = await fetch(`/fonts/${fileName}`);
-      if (!res.ok) {
-        throw new Error(`Nije moguće učitati font ${fileName} (${res.status}).`);
-      }
-      const buf = new Uint8Array(await res.arrayBuffer());
-      fontCache.set(fileName, buf);
-      return buf;
-    }
+    const buf = new Uint8Array(await res.arrayBuffer());
+    fontCache.set(fileName, buf);
+    return buf;
   }
 
   // Node.js fallback for deterministic unit tests

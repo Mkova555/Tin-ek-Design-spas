@@ -1,56 +1,50 @@
 import { useState } from 'react';
-import { Archive, Download, FileCode2, Loader2, Smartphone, X } from 'lucide-react';
+import { Download, ExternalLink, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { downloadStaticFile, isPortableStandaloneMode } from '../utils/portableDownload';
 
 export function PWAInstallButton() {
   const { isInstallable, isInstalled, isIOS, isEmbedded, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
-  const [downloadingTarget, setDownloadingTarget] = useState<'zip' | 'html' | null>(null);
 
-  if (isPortableStandaloneMode()) {
+  if (isInstalled) {
     return null;
   }
 
-  const handleOpenModal = () => {
+  const handleInstallClick = async () => {
+    if (isInstallable) {
+      const result = await install();
+      if (result.prompted) {
+        return;
+      }
+    }
     setShowGuide(true);
   };
 
-  const handleTriggerPwaInstall = async () => {
-    const result = await install();
-    if (result.prompted && result.accepted) {
-      setShowGuide(false);
-    }
-  };
-
-  const handleDownloadAsset = async (target: 'zip' | 'html') => {
-    setDownloadingTarget(target);
-    try {
-      if (target === 'zip') {
-        await downloadStaticFile('/downloads/Tincekov-PDF-paket.zip', 'Tincekov-PDF-paket.zip');
-      } else {
-        await downloadStaticFile('/downloads/Tincekov-PDF.html', 'Tincekov-PDF.html');
-      }
-    } finally {
-      setDownloadingTarget(null);
-    }
-  };
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : '/';
 
   return (
     <>
       <button
         type="button"
-        onClick={handleOpenModal}
-        aria-label="Instaliraj aplikaciju ili preuzmi offline paket"
-        className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 md:py-2 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 text-red-800 dark:text-red-200 bg-red-50 hover:bg-red-100 dark:bg-red-950/50 dark:hover:bg-red-950/80 border border-red-200 dark:border-red-800"
+        onClick={() => void handleInstallClick()}
+        aria-label="Instaliraj aplikaciju"
+        className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 md:py-2 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${
+          isInstallable
+            ? 'text-red-800 dark:text-red-200 bg-red-50 hover:bg-red-100 dark:bg-red-950/50 dark:hover:bg-red-950/80 border border-red-200 dark:border-red-800'
+            : 'text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+        }`}
       >
-        <Download className="w-3.5 h-3.5 shrink-0 text-red-700 dark:text-red-400" aria-hidden="true" />
-        <span className="sm:hidden">Preuzmi</span>
-        <span className="hidden sm:inline">Preuzmi / Instaliraj</span>
+        {isInstallable ? (
+          <Download className="w-3.5 h-3.5 shrink-0 text-red-700 dark:text-red-400" aria-hidden="true" />
+        ) : (
+          <Smartphone className="w-3.5 h-3.5 shrink-0 text-red-700 dark:text-red-400" aria-hidden="true" />
+        )}
+        <span className="sm:hidden">Instaliraj</span>
+        <span className="hidden sm:inline">Instaliraj aplikaciju</span>
       </button>
 
-      {isInstallable && !isInstalled && !bannerDismissed && (
+      {isInstallable && !bannerDismissed && (
         <div
           role="region"
           aria-label="Ponuda za instalaciju aplikacije"
@@ -64,12 +58,12 @@ export function PWAInstallButton() {
               Tinčekov-PDF
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Instaliraj aplikaciju ili preuzmi ZIP
+              Instaliraj na mobitel, tablet ili računalo
             </p>
           </div>
           <button
             type="button"
-            onClick={() => void handleTriggerPwaInstall()}
+            onClick={() => void handleInstallClick()}
             className="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-red-700 hover:bg-red-800 text-white whitespace-nowrap shrink-0"
           >
             Instaliraj aplikaciju
@@ -103,10 +97,10 @@ export function PWAInstallButton() {
                     id="pwa-guide-title"
                     className="text-sm font-semibold text-slate-900 dark:text-white"
                   >
-                    Preuzmi ili instaliraj Tinčekov-PDF
+                    Instaliraj Tinčekov-PDF kao aplikaciju
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Radi kao samostalna offline datoteka ili mobilna aplikacija.
+                    Radi kao samostalna aplikacija na mobitelu, tabletu i računalu.
                   </p>
                 </div>
               </div>
@@ -120,82 +114,43 @@ export function PWAInstallButton() {
               </button>
             </div>
 
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-2.5">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                Preuzmi gotov offline paket (bez linka i servera):
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {isEmbedded && (
+              <div className="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-3.5 space-y-2.5">
+                <p className="text-xs font-medium text-amber-900 dark:text-amber-200">
+                  Preglednik ne dopušta instalaciju unutar ugrađenog pregleda. Otvorite aplikaciju u novoj kartici i odmah će se pojaviti gumb za instalaciju.
+                </p>
                 <a
-                  href="/downloads/Tincekov-PDF-paket.zip"
-                  download="Tincekov-PDF-paket.zip"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    void handleDownloadAsset('zip');
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-red-700 hover:bg-red-800 text-white transition-colors"
+                  href={currentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-red-700 hover:bg-red-800 text-white transition-colors"
                 >
-                  {downloadingTarget === 'zip' ? (
-                    <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Archive className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{downloadingTarget === 'zip' ? 'Preuzimanje...' : 'Preuzmi ZIP paket'}</span>
-                </a>
-                <a
-                  href="/downloads/Tincekov-PDF.html"
-                  download="Tincekov-PDF.html"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    void handleDownloadAsset('html');
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  {downloadingTarget === 'html' ? (
-                    <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <FileCode2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{downloadingTarget === 'html' ? 'Preuzimanje...' : '1 HTML datoteka'}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Otvori aplikaciju za instalaciju</span>
                 </a>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Raspakirajte ZIP ili otvorite <span className="font-mono">Tincekov-PDF.html</span> u pregledniku na laptopu ili mobitelu.
-              </p>
-            </div>
-
-            {isInstallable && !isInstalled && (
-              <button
-                type="button"
-                onClick={() => void handleTriggerPwaInstall()}
-                className="w-full py-2.5 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
-              >
-                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Instaliraj aplikaciju na uređaj (PWA)</span>
-              </button>
-            )}
-
-            {isEmbedded && (
-              <p className="text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-lg p-3">
-                Za instalaciju izravno na početni zaslon mobitela otvorite poveznicu u zasebnoj kartici Chromea ili Safarija ili preuzmite ZIP/HTML paket iznad.
-              </p>
             )}
 
             {isIOS ? (
               <ol className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-decimal pl-4">
                 <li>
-                  Otvorite ovu stranicu u <strong>Safari</strong> pregledniku na iPhoneu ili iPadu.
+                  Otvorite aplikaciju u <strong>Safari</strong> pregledniku na iPhoneu ili iPadu.
                 </li>
                 <li>
-                  Dodirnite <strong>Dijeli (Share)</strong> i odaberite <strong>Dodaj na početni zaslon</strong>.
+                  Dodirnite <strong>Dijeli (Share)</strong> na alatnoj traci i odaberite{' '}
+                  <strong>Dodaj na početni zaslon</strong>.
                 </li>
               </ol>
             ) : (
               <ol className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-decimal pl-4">
                 <li>
-                  Na Androidu (Chrome/Edge): izbornik <strong>⋮</strong> → <strong>Instaliraj aplikaciju</strong>.
+                  Na <strong>mobitelu ili tabletu</strong> (Chrome / Edge): otvorite izbornik{' '}
+                  <strong>⋮</strong> i odaberite <strong>Instaliraj aplikaciju</strong>.
                 </li>
                 <li>
-                  Na laptopu: kliknite ikonu instalacije u adresnoj traci ili preuzmite ZIP/HTML paket iznad.
+                  Na <strong>laptopu ili računalu</strong> (Chrome / Edge): kliknite ikonu
+                  instalacije u adresnoj traci preglednika ili gumb{' '}
+                  <strong>Instaliraj aplikaciju</strong> čim se otvori u samostalnoj kartici.
                 </li>
               </ol>
             )}

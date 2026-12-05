@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import {
-  Archive,
   Check,
   Clock,
   Download,
-  FileCode2,
+  FilePlus2,
   FileText,
   Moon,
   Pencil,
@@ -16,12 +15,12 @@ import {
 } from 'lucide-react';
 import type { LibraryDocument, OpenHistoryEntry } from '../types/pdf';
 import { formatBytes, formatCroatianDate, formatCroatianDateTime } from '../utils/pdfTextLayout';
-import { downloadStaticFile, isPortableStandaloneMode } from '../utils/portableDownload';
 
 interface LibrarySidebarProps {
   documents: LibraryDocument[];
   openHistory: OpenHistoryEntry[];
   activeDocId: string | null;
+  isLibraryReady: boolean;
   isDark: boolean;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
@@ -33,12 +32,14 @@ interface LibrarySidebarProps {
   onToggleFavorite: (doc: LibraryDocument) => void;
   onRenameDocument: (doc: LibraryDocument, nextName: string) => void;
   onDeleteDocument: (doc: LibraryDocument) => void;
+  onRestoreStarter: () => void;
 }
 
 export function LibrarySidebar({
   documents,
   openHistory,
   activeDocId,
+  isLibraryReady,
   isDark,
   isOpenMobile,
   onCloseMobile,
@@ -50,6 +51,7 @@ export function LibrarySidebar({
   onToggleFavorite,
   onRenameDocument,
   onDeleteDocument,
+  onRestoreStarter,
 }: LibrarySidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'favorites' | 'history'>('all');
@@ -219,14 +221,31 @@ export function LibrarySidebar({
               })
             )}
           </>
-        ) : filteredDocs.length === 0 ? (
+        ) : !isLibraryReady ? (
           <div className="p-6 text-center space-y-2">
+            <FileText className="w-7 h-7 mx-auto text-slate-300 dark:text-slate-700 animate-pulse" aria-hidden="true" />
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Učitavanje arhive...
+            </p>
+          </div>
+        ) : filteredDocs.length === 0 ? (
+          <div className="p-6 text-center space-y-3">
             <FileText className="w-7 h-7 mx-auto text-slate-300 dark:text-slate-700" aria-hidden="true" />
             <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               {documents.length === 0
-                ? 'Vaša lokalna biblioteka je prazna.'
+                ? 'Vaša lokalna arhiva dokumenata je prazna.'
                 : 'Nema dokumenata koji odgovaraju pretrazi.'}
             </p>
+            {documents.length === 0 && (
+              <button
+                type="button"
+                onClick={onRestoreStarter}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+              >
+                <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Učitaj priručnik</span>
+              </button>
+            )}
           </div>
         ) : (
           filteredDocs.map((doc) => {
@@ -351,63 +370,28 @@ export function LibrarySidebar({
         )}
       </div>
 
-      <div className="border-t border-slate-200 dark:border-slate-800">
-        {!isPortableStandaloneMode() && (
-          <div className="px-3 pt-2.5 pb-2 border-b border-slate-100 dark:border-slate-800/80 space-y-1.5">
-            <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-              Preuzmi offline aplikaciju:
-            </p>
-            <div className="grid grid-cols-2 gap-1.5">
-              <a
-                href="/downloads/Tincekov-PDF-paket.zip"
-                download="Tincekov-PDF-paket.zip"
-                onClick={(e) => {
-                  e.preventDefault();
-                  void downloadStaticFile('/downloads/Tincekov-PDF-paket.zip', 'Tincekov-PDF-paket.zip');
-                }}
-                className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-md bg-red-700 hover:bg-red-800 text-white transition-colors"
-              >
-                <Archive className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>ZIP paket</span>
-              </a>
-              <a
-                href="/downloads/Tincekov-PDF.html"
-                download="Tincekov-PDF.html"
-                onClick={(e) => {
-                  e.preventDefault();
-                  void downloadStaticFile('/downloads/Tincekov-PDF.html', 'Tincekov-PDF.html');
-                }}
-                className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-              >
-                <FileCode2 className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>1 HTML</span>
-              </a>
-            </div>
-          </div>
-        )}
-        <div className="p-3 flex items-center justify-between gap-2">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-            Lokalna pohrana preglednika
-          </span>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={isDark ? 'Prebaci na svijetli način' : 'Prebaci na tamni način'}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md transition-colors shrink-0"
-          >
-            {isDark ? (
-              <>
-                <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Svijetlo</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Tamno</span>
-              </>
-            )}
-          </button>
-        </div>
+      <div className="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          Lokalna PDF arhiva
+        </span>
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={isDark ? 'Prebaci na svijetli način' : 'Prebaci na tamni način'}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md transition-colors shrink-0"
+        >
+          {isDark ? (
+            <>
+              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Svijetlo</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Tamno</span>
+            </>
+          )}
+        </button>
       </div>
     </aside>
   );

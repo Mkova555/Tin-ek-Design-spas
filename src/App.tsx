@@ -365,6 +365,35 @@ export default function App() {
     setOpenHistory(clearOpenHistory());
   }, []);
 
+  const handleRestoreStarter = useCallback(async () => {
+    try {
+      const bytes = await createStarterGuidePdf();
+      const pageCount = await getPdfPageCount(bytes);
+      const now = Date.now();
+      const doc: LibraryDocument = {
+        id: 'starter-tincekov-pdf-prirucnik',
+        name: 'Tinčekov_PDF_Priručnik.pdf',
+        bytes,
+        pageCount,
+        sizeBytes: bytes.byteLength,
+        createdAt: now,
+        updatedAt: now,
+        lastOpenedAt: now,
+        favorite: true,
+        sourceType: 'created',
+      };
+      await saveLibraryDocument(doc);
+      setDocuments((prev) => sortDocs([doc, ...prev.filter((d) => d.id !== doc.id)]));
+      setActiveDocId(doc.id);
+      setActiveTab('viewer');
+      setOpenHistory(appendOpenHistory(doc));
+    } catch (err) {
+      setGlobalError(
+        err instanceof Error ? err.message : 'Nije moguće učitati početni priručnik.'
+      );
+    }
+  }, []);
+
   const handleRemoveConverterItem = useCallback((id: string) => {
     setConverterQueue((prev) => {
       const target = prev.find((item) => item.id === id);
@@ -438,6 +467,7 @@ export default function App() {
           documents={documents}
           openHistory={openHistory}
           activeDocId={activeDocId}
+          isLibraryReady={isLibraryReady}
           isDark={isDark}
           isOpenMobile={isMobileSidebarOpen}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -449,6 +479,7 @@ export default function App() {
           onToggleFavorite={handleToggleFavorite}
           onRenameDocument={handleRenameDocument}
           onDeleteDocument={handleDeleteDocument}
+          onRestoreStarter={() => void handleRestoreStarter()}
         />
 
         <main className="flex-1 min-w-0 h-full flex flex-col">

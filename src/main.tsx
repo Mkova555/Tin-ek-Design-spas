@@ -16,14 +16,12 @@ if (typeof Promise !== 'undefined' && typeof Promise.withResolvers !== 'function
   };
 }
 
-if (typeof window !== 'undefined' && window.location.protocol !== 'file:') {
-  registerSW({
-    immediate: true,
-    onRegisterError() {
-      // Graceful no-op when browser or preview context blocks Service Workers
-    },
-  });
-}
+registerSW({
+  immediate: true,
+  onRegisterError() {
+    // Graceful no-op when embedded preview restricts Service Workers
+  },
+});
 
 interface ErrorBoundaryState {
   hasError: boolean;
