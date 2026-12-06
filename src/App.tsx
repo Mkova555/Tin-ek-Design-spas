@@ -121,8 +121,6 @@ export default function App() {
     setActiveTab('viewer');
     setOpenHistory(appendOpenHistory(withOpened));
   }, []);
-      setOpenHistory(appendOpenHistory(withOpened));
-}, []);
 
 useEffect(() => {
   const params = new URLSearchParams(window.location.search);
