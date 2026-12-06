@@ -96,6 +96,8 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,ttf,mjs}'],
           globIgnores: ['assets/aistudio/**'],
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+          importScripts: ['sw-share.js'],
+
           navigateFallbackDenylist: [/^\/api\//, /^\/_/],
           runtimeCaching: [
             {
