@@ -48,40 +48,7 @@ export default function App() {
   });
 
   const globalFileInputRef = useRef<HTMLInputElement | null>(null);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('shared') === '1') {
-      window.history.replaceState({}, '', window.location.pathname);
-      (async () => {
-        try {
-          const cache = await caches.open('shared-pdf-cache');
-          const res = await cache.match('/shared-pdf-latest');
-          if (!res) return;
-          const rawName = res.headers.get('X-Filename');
-          const filename = sanitizePdfFilename(rawName ? decodeURIComponent(rawName) : 'Podijeljeni-dokument.pdf');
-          const buffer = await res.arrayBuffer();
-          const bytes = new Uint8Array(buffer);
-          await cache.delete('/shared-pdf-latest');
-          const pageCount = await getPdfPageCount(bytes);
-          const now = Date.now();
-          await handleSaveAndOpenPdf({
-            id: `doc-${now}-${Math.random().toString(36).slice(2, 7)}`,
-            name: filename,
-            bytes,
-            pageCount,
-            sizeBytes: bytes.byteLength,
-            createdAt: now,
-            updatedAt: now,
-            lastOpenedAt: now,
-            favorite: false,
-            sourceType: 'uploaded',
-          });
-        } catch (err) {
-          setGlobalError('Nije moguće učitati podijeljeni PDF dokument.');
-        }
-      })();
-    }
-  }, [handleSaveAndOpenPdf]);
+  
 
   useEffect(() => {
     const root = document.documentElement;
@@ -154,7 +121,43 @@ export default function App() {
     setActiveTab('viewer');
     setOpenHistory(appendOpenHistory(withOpened));
   }, []);
+      setOpenHistory(appendOpenHistory(withOpened));
+}, []);
 
+useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('shared') === '1') {
+    window.history.replaceState({}, '', window.location.pathname);
+    (async () => {
+      try {
+        const cache = await caches.open('shared-pdf-cache');
+        const res = await cache.match('/shared-pdf-latest');
+        if (!res) return;
+        const rawName = res.headers.get('X-Filename');
+        const filename = sanitizePdfFilename(rawName ? decodeURIComponent(rawName) : 'Podijeljeni-dokument.pdf');
+        const buffer = await res.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        await cache.delete('/shared-pdf-latest');
+        const pageCount = await getPdfPageCount(bytes);
+        const now = Date.now();
+        await handleSaveAndOpenPdf({
+          id: `doc-${now}-${Math.random().toString(36).slice(2, 7)}`,
+          name: filename,
+          bytes,
+          pageCount,
+          sizeBytes: bytes.byteLength,
+          createdAt: now,
+          updatedAt: now,
+          lastOpenedAt: now,
+          favorite: false,
+          sourceType: 'uploaded',
+        });
+      } catch (err) {
+        setGlobalError('Nije moguće učitati podijeljeni PDF dokument.');
+      }
+    })();
+  }
+}, [handleSaveAndOpenPdf]);
   const handleApplyWatermarkBytes = useCallback(
     async (sourceDoc: LibraryDocument, nextBytes: Uint8Array, saveAsCopy: boolean) => {
       const now = Date.now();
