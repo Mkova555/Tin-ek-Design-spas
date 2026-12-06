@@ -1,13 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FileConverterWorkspace } from './components/FileConverterWorkspace';
-import { LibrarySidebar } from './components/LibrarySidebar';
-import { OfflineIndicator } from './components/OfflineIndicator';
-import { PdfCreatorWorkspace } from './components/PdfCreatorWorkspace';
-import { PdfMergeWorkspace } from './components/PdfMergeWorkspace';
-import { PdfViewerWorkspace } from './components/PdfViewerWorkspace';
-import { TopBar } from './components/TopBar';
-import type { AppTab, ConvertibleQueueItem, LibraryDocument, OpenHistoryEntry } from './types/pdf';
-import {
+import { useCallback, useEffect, useRef, useState } from 'react';import { FileConverterWorkspace } from './components/FileConverterWorkspace';import { LibrarySidebar } from './components/LibrarySidebar';import { OfflineIndicator } from './components/OfflineIndicator';import { PdfCreatorWorkspace } from './components/PdfCreatorWorkspace';import { PdfMergeWorkspace } from './components/PdfMergeWorkspace';import { PdfViewerWorkspace } from './components/PdfViewerWorkspace';import { TopBar } from './components/TopBar';import type { AppTab, ConvertibleQueueItem, LibraryDocument, OpenHistoryEntry } from './types/pdf';import {
   appendOpenHistory,
   clearOpenHistory,
   deleteLibraryDocument,
@@ -16,18 +7,14 @@ import {
   saveLibraryDocument,
   saveOpenHistory,
   updateLibraryDocumentMeta,
-} from './utils/libraryDb';
-import { createStarterGuidePdf, getPdfPageCount } from './utils/pdfEngine';
-import {
+} from './utils/libraryDb';import { createStarterGuidePdf, getPdfPageCount } from './utils/pdfEngine';import {
   buildOcrFilename,
   buildSignedFilename,
   buildWatermarkedFilename,
   detectFileKind,
   sanitizePdfFilename,
 } from './utils/pdfTextLayout';
-
 const THEME_STORAGE_KEY = 'mojpdf_theme_dark';
-
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('viewer');
   const [documents, setDocuments] = useState<LibraryDocument[]>([]);
@@ -48,7 +35,6 @@ export default function App() {
   });
 
   const globalFileInputRef = useRef<HTMLInputElement | null>(null);
-  
 
   useEffect(() => {
     const root = document.documentElement;
@@ -73,7 +59,7 @@ export default function App() {
         if (cancelled) return;
         setDocuments(docs);
         if (docs.length > 0) {
-          setActiveDocId(docs[0].id);
+          setActiveDocId((prev) => prev ?? docs[0].id);
           const existingHist = getOpenHistory();
           if (existingHist.length === 0) {
             setOpenHistory(appendOpenHistory(docs[0]));
@@ -122,40 +108,43 @@ export default function App() {
     setOpenHistory(appendOpenHistory(withOpened));
   }, []);
 
-useEffect(() => {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('shared') === '1') {
-    window.history.replaceState({}, '', window.location.pathname);
-    (async () => {
-      try {
-        const cache = await caches.open('shared-pdf-cache');
-        const res = await cache.match('/shared-pdf-latest');
-        if (!res) return;
-        const rawName = res.headers.get('X-Filename');
-        const filename = sanitizePdfFilename(rawName ? decodeURIComponent(rawName) : 'Podijeljeni-dokument.pdf');
-        const buffer = await res.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-        await cache.delete('/shared-pdf-latest');
-        const pageCount = await getPdfPageCount(bytes);
-        const now = Date.now();
-        await handleSaveAndOpenPdf({
-          id: `doc-${now}-${Math.random().toString(36).slice(2, 7)}`,
-          name: filename,
-          bytes,
-          pageCount,
-          sizeBytes: bytes.byteLength,
-          createdAt: now,
-          updatedAt: now,
-          lastOpenedAt: now,
-          favorite: false,
-          sourceType: 'uploaded',
-        });
-      } catch (err) {
-        setGlobalError('Nije moguće učitati podijeljeni PDF dokument.');
-      }
-    })();
-  }
-}, [handleSaveAndOpenPdf]);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('shared') === '1') {
+      window.history.replaceState({}, '', window.location.pathname);
+      (async () => {
+        try {
+          const cache = await caches.open('shared-pdf-cache');
+          const res = await cache.match('/shared-pdf-latest');
+          if (!res) return;
+          const rawName = res.headers.get('X-Filename');
+          const filename = sanitizePdfFilename(
+            rawName ? decodeURIComponent(rawName) : 'Podijeljeni-dokument.pdf'
+          );
+          const buffer = await res.arrayBuffer();
+          const bytes = new Uint8Array(buffer);
+          await cache.delete('/shared-pdf-latest');
+          const pageCount = await getPdfPageCount(bytes);
+          const now = Date.now();
+          await handleSaveAndOpenPdf({
+            id: `doc-${now}-${Math.random().toString(36).slice(2, 7)}`,
+            name: filename,
+            bytes,
+            pageCount,
+            sizeBytes: bytes.byteLength,
+            createdAt: now,
+            updatedAt: now,
+            lastOpenedAt: now,
+            favorite: false,
+            sourceType: 'uploaded',
+          });
+        } catch {
+          setGlobalError('Nije moguće učitati podijeljeni PDF dokument.');
+        }
+      })();
+    }
+  }, [handleSaveAndOpenPdf]);
+
   const handleApplyWatermarkBytes = useCallback(
     async (sourceDoc: LibraryDocument, nextBytes: Uint8Array, saveAsCopy: boolean) => {
       const now = Date.now();
@@ -391,6 +380,8 @@ useEffect(() => {
       const targetDoc = documents.find((d) => d.id === entry.docId);
       if (targetDoc) {
         openDocumentInViewer(targetDoc);
+      } else {
+        setGlobalError(`Dokument "${entry.name}" je ranije obrisan iz biblioteke.`);
       }
     },
     [documents, openDocumentInViewer]
@@ -477,8 +468,10 @@ useEffect(() => {
 
       <TopBar
         activeTab={activeTab}
+        documentCount={documents.length}
         onSelectTab={setActiveTab}
         onOpenFilesClick={() => globalFileInputRef.current?.click()}
+        onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
       />
 
       {globalError && (
@@ -524,6 +517,7 @@ useEffect(() => {
             </div>
           ) : activeTab === 'viewer' ? (
             <PdfViewerWorkspace
+              key={activeDoc?.id ?? 'empty'}
               document={activeDoc}
               openHistory={openHistory}
               onSelectHistoryEntry={handleSelectHistoryEntry}
