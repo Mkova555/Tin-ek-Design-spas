@@ -48,6 +48,15 @@ export default defineConfig(() => {
           start_url: base,
           scope: base,
           lang: 'hr',
+          file_handlers: [
+            {
+              action: base,
+              accept: {
+                'application/pdf': ['.pdf'],
+              },
+            },
+          ],
+
           icons: [
             {
               src: `${base}pwa-192x192.png`,
