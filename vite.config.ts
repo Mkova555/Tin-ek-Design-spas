@@ -56,6 +56,20 @@ export default defineConfig(() => {
               },
             },
           ],
+                    share_target: {
+            action: `${base}share-target`,
+            method: 'POST',
+            enctype: 'multipart/form-data',
+            params: {
+              files: [
+                {
+                  name: 'pdf',
+                  accept: ['application/pdf', '.pdf'],
+                },
+              ],
+            },
+          },
+
 
           icons: [
             {
